@@ -102,20 +102,20 @@ class AppsUpdate(unittest.TestCase):
                     apps.update_one(repo, "cursor", "host", "user", owned)
             self.assertEqual(candidate.call_count, 1)
 
-    def test_owned_opencode_revalidates_after_flake_lock_changes(self):
+    def test_owned_t3_revalidates_after_flake_lock_changes(self):
         with tempfile.TemporaryDirectory() as directory:
             repo = Path(directory)
-            path = repo / apps.PINS["opencode1"]
+            path = repo / apps.PINS["t3"]
             path.parent.mkdir(parents=True)
             path.write_bytes(b"updater change")
             (repo / "flake.lock").write_bytes(b"old lock")
-            record = apps.pin_record(repo, "opencode1")
-            owned = {apps.PINS["opencode1"]: record}
+            record = apps.pin_record(repo, "t3")
+            owned = {apps.PINS["t3"]: record}
             (repo / "flake.lock").write_bytes(b"new lock")
             with mock.patch.object(apps, "run", return_value=" M pin"), \
                     mock.patch.object(apps, "update_source_package", return_value=True) as update:
-                self.assertTrue(apps.update_one(repo, "opencode1", "host", "user", owned))
-            update.assert_called_once_with(repo, "opencode-update", "host", "user", record["sha256"])
+                self.assertTrue(apps.update_one(repo, "t3", "host", "user", owned))
+            update.assert_called_once_with(repo, "t3-update", "host", "user", record["sha256"])
 
     def test_owned_dirty_pin_can_advance_again_and_refresh_ledger(self):
         with tempfile.TemporaryDirectory() as directory:

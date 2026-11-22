@@ -15,14 +15,13 @@ import subprocess
 import sys
 import tempfile
 
-APPS = ("codex", "t3", "cursor", "granola", "grok", "opencode1")
+APPS = ("codex", "t3", "cursor", "granola", "grok")
 PINS = {
     "codex": "pkgs/codex/sources.json",
     "t3": "pkgs/t3code/sources.json",
     "cursor": "pkgs/code-cursor/sources.json",
     "granola": "pkgs/granola/default.nix",
     "grok": "pkgs/grok-cli/default.nix",
-    "opencode1": "pkgs/opencode1/sources.json",
 }
 
 
@@ -157,8 +156,6 @@ def update_one(repo, app, host, user, owned=None):
                              "(review and commit or stash this pin before updating it)")
         print(f"{app}: checking upstream from this updater's previous pin change", flush=True)
         expected_dirty = previous["sha256"]
-    if app == "opencode1":
-        return update_source_package(repo, "opencode-update", host, user, expected_dirty)
     if app == "t3":
         return update_source_package(repo, "t3-update", host, user, expected_dirty)
     data = candidate(repo, app, original)
@@ -212,9 +209,8 @@ def update(repo, app, host, user, ledger_path=None):
                 update_one(repo, name, host, user)
             else:
                 changed = update_one(repo, name, host, user, owned)
-                # Record only successful changes or an already-owned OpenCode
-                # revalidation against a new lock, never unknown user edits.
-                if changed or (name == "opencode1" and PINS[name] in owned):
+                # Record only successful changes, never unknown user edits.
+                if changed:
                     owned[PINS[name]] = pin_record(repo, name)
                     save_owned(ledger_path, owned)
         except (OSError, ValueError, RuntimeError, KeyError, subprocess.SubprocessError) as error:

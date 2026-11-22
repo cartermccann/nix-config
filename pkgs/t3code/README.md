@@ -32,4 +32,14 @@ Version 0.1.0 copies V1 history into a separate V2 database on first launch;
 connected desktop and mobile clients must also support V2. Keep the old data for
 rollback. OpenCode 2 requires 2.0.18 or newer; don't run OpenCode 1 and 2 together.
 
-Upstream release: https://github.com/pingdotgg/t3code/releases/tag/v0.1.3
+Upstream release: https://github.com/pingdotgg/t3code/releases/tag/v0.1.10
+
+The recorder adapter also reviews T3 0.1.10. Its messages-only reader requests
+20,000-character chunks and tolerates `pullRequests` being present only on the
+first timeline page. Other thread metadata and recent runs must remain equal
+across pages; existing item identity, UTF-16 chunk, and budget checks remain.
+The review covered the upstream v0.1.9/v0.1.10 orchestrator MCP schemas,
+read-thread implementation, and environment/project read tools. The recorder
+uses a client-scoped token, so T3 retains forward pagination for its cursorless
+first read. Package fixtures verify page-only PR metadata and text budgets;
+this does not establish live capture, uploads, or recovery.

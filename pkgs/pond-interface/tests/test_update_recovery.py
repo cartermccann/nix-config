@@ -158,7 +158,7 @@ ShellRoot {
 }
 ''')
         results, _ = harness.run()
-        self.assertEqual(results["targets"], [["codex", "t3", "cursor", "granola", "grok", "opencode1", "delta", ""]])
+        self.assertEqual(results["targets"], [["codex", "t3", "cursor", "granola", "grok", "delta", ""]])
         self.assertEqual(results["status"], ["available"])
         self.assertEqual(results["unresolved"], [True])
         self.assertEqual(results["count"], [1])

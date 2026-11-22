@@ -48,17 +48,14 @@ rather than covering the workspace minimap.
   system build, and confirmation before the authenticated switch. Check refreshes
   system revisions and the app-version cache through the existing user service.
   The terminal command `update` uses the same transaction; `update cursor` targets
-  one app (also `codex`, `t3`, `granola`, `grok`, `opencode1`, and `delta`).
+  one app (also `codex`, `t3`, `granola`, `grok`, and `delta`).
   Interrupted app stages are retried before switching. Failed builds retain app
   hashes and their matching input revisions together, with the original lock
   backed up in the transaction state directory. Review the diff before committing.
 
-OpenCode 1's Bun dependency output is validated even when its version is current:
-updating Bun can change the fixed-output hash without an OpenCode release. The
-updater accepts a replacement hash only from the exact dependency derivation,
-then builds the binary and tests the real v1 server API. A private Git-directory
-ledger recognizes the updater's own exact pin bytes between runs; unknown local
-pin edits are preserved and must be reviewed before updating that app.
+OpenCode 2 updates itself from its user-owned installation. OpenCode 1 is no
+longer installed globally or included in the app updater. The isolated phone
+companion server keeps its separate pinned package and state.
 
 `pond-shell ipc call controls open dictation` also opens a control (other names:
 `awake`, `hardware`, `bluetooth`, `updates`); `controls close` dismisses them.

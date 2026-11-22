@@ -2,6 +2,7 @@
   config,
   lib,
   pkgs,
+  pkgs-unstable,
   user,
   ...
 }:
@@ -25,14 +26,18 @@
     ../../modules/media.nix
     ../../modules/apps.nix
     ../../modules/oom-protection.nix
+    ../../modules/wagerbabe-a02c-runtime.nix
   ];
 
-  # Zen through its home-manager module so Stylix themes it; the module pins
-  # this host's existing profile path, so it stays a perkons choice.
-  home-manager.users.${user}.imports = [
-    ../../home/zen.nix
-    ../../home/acira.nix
-  ];
+  home-manager.users.${user} = {
+    # Zen through its home-manager module so Stylix themes it; the module pins
+    # this host's existing profile path, so it stays a perkons choice.
+    imports = [
+      ../../home/zen.nix
+      ../../home/acira.nix
+    ];
+    home.packages = [ pkgs-unstable.antigravity-ide ];
+  };
 
   networking.hostName = "perkons";
 

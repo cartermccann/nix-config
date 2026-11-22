@@ -1,0 +1,44 @@
+--- a/t3_delta/t3_source.py
++++ b/t3_delta/t3_source.py
+@@ -356,7 +356,7 @@
+                 raise T3Error("T3 timeline exceeds its request budget.")
+             return self.call_tool("t3_thread_read", {
+                 "threadId": thread_id, "view": "messages", "limit": 100,
+-                "maxCharsPerItem": 50_000, "runLimit": 50, **extra,
++                "maxCharsPerItem": 20_000, "runLimit": 50, **extra,
+             })
+
+         cursor = None
+@@ -374,7 +374,9 @@
+                 raise T3Error("T3 timeline response has invalid metadata or rows.")
+             if thread is None:
+                 thread, recent_runs = metadata, runs
+-            elif metadata != thread or runs != recent_runs:
++            elif ({k: v for k, v in metadata.items() if k != "pullRequests"}
++                  != {k: v for k, v in thread.items() if k != "pullRequests"}
++                  or runs != recent_runs):
+                 raise T3Error("T3 timeline changed during pagination; retry the poll.")
+             last_position = cursor if cursor is not None else -1
+             for original in rows:
+--- a/tests/test_t3_source.py
++++ b/tests/test_t3_source.py
+@@ -163,6 +163,19 @@
+             self.assertFalse(result["items"][0]["textTruncated"])
+             self.assertIsNone(result["items"][0]["nextTextOffset"])
+
++    def test_t3_0110_first_page_pull_requests_and_smaller_text_budget(self):
++        def handler(name, args):
++            self.assertEqual(args["maxCharsPerItem"], 20_000)
++            if "afterPosition" in args:
++                return structured(timeline([item("second", position=1)]))
++            page = timeline([item()], has_more=True)
++            page["thread"]["pullRequests"] = [{"number": 1}]
++            return structured(page)
++        with fake_mcp(handler) as (endpoint, _):
++            result = T3Client(endpoint, self.token_file).read_thread("thread-1")
++        self.assertEqual(len(result["items"]), 2)
++        self.assertEqual(result["thread"]["pullRequests"], [{"number": 1}])
++
+     def test_mutation_denied_before_any_network_or_token_read(self):
+         client = T3Client("http://127.0.0.1:1/mcp", Path("/does-not-exist"))
+         for name in ["t3_thread_send", "t3_thread_launch", "t3_project_delete", "tools/call"]:

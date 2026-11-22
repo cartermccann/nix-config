@@ -182,10 +182,6 @@ let
     esac
   '';
 
-  # jq filter: newest stable v1.x tag from the OpenCode releases list. 2.x
-  # releases share the repo, so releases/latest would be the v2 line.
-  opencode1Latest = ''[.[] | select(.draft == false and .prerelease == false) | .tag_name | select(startswith("v1.")) | ltrimstr("v")] | sort_by(split(".") | map(tonumber? // 0)) | last // empty'';
-
   # Delta's stable version at a zed-delta flake rev (`$1`: a rev or HEAD).
   # Upstream bumps releases.json once per release, so the locked rev's file is
   # the installed version and HEAD's is the latest.
@@ -207,8 +203,6 @@ let
           "$($CURL https://api.github.com/repos/openai/codex/releases/latest | ${jq} -r .tag_name | sed 's/^rust-v//')"
         add "T3 Code" "$(${jq} -r .version "$REPO/pkgs/t3code/sources.json")" \
           "$($CURL https://api.github.com/repos/pingdotgg/t3code/releases/latest | ${jq} -r 'select(.draft == false and .prerelease == false) | .tag_name | ltrimstr("v")')"
-        add "OpenCode 1" "$(${jq} -r .version $REPO/pkgs/opencode1/sources.json)" \
-          "$($CURL 'https://api.github.com/repos/anomalyco/opencode/releases?per_page=50' | ${jq} -r '${opencode1Latest}')"
         add "Cursor" "$(${jq} -r .version $REPO/pkgs/code-cursor/sources.json)" \
           "$($CURL 'https://www.cursor.com/api/download?platform=linux-x64&releaseTrack=stable' | ${jq} -r .version)"
         add "Granola" "$(grep -oP 'version = "\K[0-9.]+' $REPO/pkgs/granola/default.nix | head -1)" \

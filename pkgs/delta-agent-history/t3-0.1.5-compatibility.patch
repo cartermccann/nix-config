@@ -18,7 +18,7 @@
 -        if env.get("serverVersion") != "0.1.0":
 -            raise ValueError("T3 server version needs compatibility review")
 +        # Reviewed read-only MCP schemas; future releases still require review.
-+        if env.get("serverVersion") not in ("0.1.0", "0.1.5", "0.1.7", "0.1.8", "0.1.9"):
++        if env.get("serverVersion") not in ("0.1.0", "0.1.5", "0.1.7", "0.1.8", "0.1.9", "0.1.10"):
 +            raise T3CompatibilityError("T3 server version needs compatibility review")
          matched_projects = 0
          seen_threads = set()

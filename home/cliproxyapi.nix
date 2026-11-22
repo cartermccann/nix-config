@@ -25,35 +25,58 @@
 # (the watcher hot-loads new auth files, no restart needed).
 let
   homeDir = config.home.homeDirectory;
-  cliproxyapi = pkgs-unstable.cliproxyapi;
+  cliproxyapi = pkgs-unstable.cliproxyapi.overrideAttrs (
+    final: previous: {
+      version = "8.0.78";
+      src = previous.src.override {
+        tag = "v${final.version}";
+        hash = "sha256-OszPFMPRbWn3G2kK0IG0fe3hnEzeWS18sYcCoNVkCtc=";
+      };
+      vendorHash = "sha256-89DZv8uj0rD5fgbfLZk6TuoYw2SfX1vhV88T4degwg8=";
+    }
+  );
   configDir = "${homeDir}/.config/cliproxyapi";
   envFile = "${homeDir}/.config/credentials/cliproxyapi.env";
 
   configTemplate = pkgs.writeText "cliproxyapi-config.yaml" ''
     # Rendered from ~/nix-config/home/cliproxyapi.nix; edits here are lost on restart.
-    host: "127.0.0.1"
-    port: 8317
-    auth-dir: "${homeDir}/.cli-proxy-api"
+    config-version: 8
+    server:
+      host: "127.0.0.1"
+      port: 8317
 
-    remote-management:
+    oauth:
+      auth-dir: "${homeDir}/.cli-proxy-api"
+
+    management:
       allow-remote: false
       # Empty on purpose: the key comes from MANAGEMENT_PASSWORD, so it never
       # lands in the store and cliproxyapi never rewrites this file to hash it.
       secret-key: ""
       disable-control-panel: false
 
-    api-keys:
-      - "@CLIPROXY_API_KEY@"
-
-    debug: false
-    logging-to-file: false
-    usage-statistics-enabled: true
-    request-retry: 3
-    max-retry-interval: 30
+    access:
+      api-keys:
+        - "@CLIPROXY_API_KEY@"
 
     routing:
       strategy: "round-robin"
       session-affinity: true
+      retry:
+        request-retry: 3
+        max-retry-interval: 30
+
+    upstream:
+      claude:
+        header-defaults:
+          native-entrypoints: ["t3-code"]
+
+    observability:
+      logs:
+        debug: false
+        logging-to-file: false
+      usage:
+        usage-statistics-enabled: true
   '';
 
   renderConfig = pkgs.writeShellApplication {
@@ -73,6 +96,8 @@ let
   };
 in
 {
+  home.packages = [ cliproxyapi ];
+
   systemd.user.services.cliproxyapi = {
     Unit = {
       Description = "CLIProxyAPI subscription hub (127.0.0.1:8317)";

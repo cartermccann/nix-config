@@ -110,23 +110,6 @@ let
     '';
   };
 
-  # OpenCode 1.x beside the v2 launcher, for T3 Code. T3 0.0.45 starts
-  # `opencode serve` and calls /global/health, which v2 dropped (its server
-  # answers every route with the web UI's HTML), so T3's OpenCode provider
-  # points binaryPath at `opencode1`. Remove once a stable T3 ships the
-  # OpenCode 2 client (merged upstream 2026-10-01, nightly-only so far).
-  # Pinned in pkgs/opencode1/sources.json; auseklis-update bumps it.
-  opencode1Pkg = pkgs-unstable.callPackage ../pkgs/opencode1 { };
-  opencode1 =
-    (pkgs.writeShellScriptBin "opencode1" ''
-      exec ${opencode1Pkg}/bin/opencode "$@"
-    '').overrideAttrs
-      (old: {
-        passthru = (old.passthru or { }) // {
-          unwrapped = opencode1Pkg;
-        };
-      });
-
   comcreateDesktopUpstream =
     comcreate-desktop-app.packages.${pkgs.stdenv.hostPlatform.system}.default;
   comcreateDesktop = pkgs.symlinkJoin {
@@ -209,14 +192,12 @@ in
 
     # AI / LLM
     opencodeLauncher # OpenCode v2, self-updating in ~/.opencode/bin (see the let binding)
-    opencode1 # OpenCode 1.x as `opencode1`, the T3 Code provider binary (see the let binding)
     pkgs-unstable.bubblewrap # PATH bwrap preferred by Codex over its bundled fallback
     codexCli
     codexUpdater
     systemUpdater
     agentToolGuard
     agentTools
-    pkgs-unstable.cliproxyapi # OpenAI/Gemini/Claude/Codex-compatible local proxy
     pkgs-unstable.ollama # CLI client only (server is the podman container) — unstable to stay near the 0.30.x server API
     grokCli # official xAI Grok CLI (grok/agent) — prebuilt binary in ../pkgs/grok-cli
     grokBot # Grok Bot desktop agent — third-party Linux port, see ../pkgs/grok-bot

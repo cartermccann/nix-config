@@ -712,7 +712,7 @@ def signal_code(stop):
     return 128 + (stop.signum if isinstance(stop, Interrupted) else signal.SIGINT)
 
 
-APP_TARGETS = ("all", "codex", "t3", "cursor", "granola", "grok", "opencode1", "delta")
+APP_TARGETS = ("all", "codex", "t3", "cursor", "granola", "grok", "delta")
 
 
 def interactive(status_path, run=None, env=None, app=None):
@@ -850,7 +850,7 @@ def transact(transaction, flake, status, status_path, check_run, exec_run, env, 
         pins = {
             "codex": "pkgs/codex/sources.json", "t3": "pkgs/t3code/sources.json",
             "cursor": "pkgs/code-cursor/sources.json", "granola": "pkgs/granola/default.nix",
-            "grok": "pkgs/grok-cli/default.nix", "opencode1": "pkgs/opencode1/sources.json",
+            "grok": "pkgs/grok-cli/default.nix",
         }
         if current_tree is not None:
             for target, path in pins.items():
