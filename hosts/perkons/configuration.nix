@@ -27,6 +27,7 @@
     ../../modules/apps.nix
     ../../modules/oom-protection.nix
     ../../modules/wagerbabe-a02c-runtime.nix
+    ../../modules/wagerbabe-lab-limits.nix
   ];
 
   home-manager.users.${user} = {
