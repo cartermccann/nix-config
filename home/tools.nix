@@ -132,6 +132,12 @@ let
   # electron_44 comes from unstable because Granola 7.626.1 ships Electron
   # 44.4.2 and unstable's is 44.5.1. Same major, so the ABI holds, but stay as
   # close as the channel allows.
+  rustAnything = pkgs.callPackage ../pkgs/rust-anything {
+    rustPlatform = pkgs.makeRustPlatform {
+      cargo = rustToolchain;
+      rustc = rustToolchain;
+    };
+  };
   granola = pkgs.callPackage ../pkgs/granola {
     electron = pkgs-unstable.electron_44-bin;
   };
@@ -153,6 +159,7 @@ in
     typescript
     biome
     rustToolchain
+    rustAnything # port code to Rust against recorded behavior, see ../pkgs/rust-anything
 
     # CLI staples
     # Kept despite zero interactive history: rg/fd/jq/yq are what coding agents
