@@ -9,7 +9,17 @@
              })
 
          cursor = None
-@@ -374,7 +374,9 @@
+@@ -368,13 +368,19 @@
+         for _ in range(self.MAX_TIMELINE_PAGES):
+             page = read({"afterPosition": cursor} if cursor is not None else {})
++            # T3 0.1.13 starts cursorless reads at the newest end of the thread.
++            # Request a forward page from the start if the response omitted older items.
++            if cursor is None and page.get("earlierPosition") is not None:
++                page = read({"afterPosition": -1})
+             metadata, rows, runs = page.get("thread"), page.get("items"), page.get("recentRuns")
+             if (not isinstance(metadata, dict) or metadata.get("threadId") != thread_id
+                     or not isinstance(rows, list) or not isinstance(runs, list)
+                     or any(not isinstance(run, dict) for run in runs)):
                  raise T3Error("T3 timeline response has invalid metadata or rows.")
              if thread is None:
                  thread, recent_runs = metadata, runs
@@ -22,7 +32,7 @@
              for original in rows:
 --- a/tests/test_t3_source.py
 +++ b/tests/test_t3_source.py
-@@ -163,6 +163,19 @@
+@@ -163,6 +163,39 @@
              self.assertFalse(result["items"][0]["textTruncated"])
              self.assertIsNone(result["items"][0]["nextTextOffset"])
 
@@ -39,6 +49,37 @@
 +        self.assertEqual(len(result["items"]), 2)
 +        self.assertEqual(result["thread"]["pullRequests"], [{"number": 1}])
 +
++    def test_t3_0113_newest_page_restarts_forward_from_beginning(self):
++        requests = []
++
++        def handler(name, args):
++            cursor = args.get("afterPosition")
++            requests.append(cursor)
++            if cursor is None:
++                page = timeline([item("second", position=1)])
++                page["earlierPosition"] = 1
++                return structured(page)
++            if cursor == -1:
++                return structured(timeline([item()], has_more=True))
++            self.assertEqual(cursor, 0)
++            return structured(timeline([item("second", position=1)]))
++
++        with fake_mcp(handler) as (endpoint, _):
++            result = T3Client(endpoint, self.token_file).read_thread("thread-1")
++        self.assertEqual(requests, [None, -1, 0])
++        self.assertEqual([row["position"] for row in result["items"]], [0, 1])
++
      def test_mutation_denied_before_any_network_or_token_read(self):
          client = T3Client("http://127.0.0.1:1/mcp", Path("/does-not-exist"))
          for name in ["t3_thread_send", "t3_thread_launch", "t3_project_delete", "tools/call"]:
+--- a/t3_delta/engine.py
++++ b/t3_delta/engine.py
+@@ -304,7 +304,7 @@
+         if env.get("environmentId") != self.config["environment_id"]:
+             raise ValueError("T3 environment identity differs from the configured environment")
+         # Reviewed read-only MCP schemas; future releases still require review.
+-        if env.get("serverVersion") not in ("0.1.0", "0.1.5", "0.1.7", "0.1.8", "0.1.9", "0.1.10"):
++        if env.get("serverVersion") not in ("0.1.0", "0.1.5", "0.1.7", "0.1.8", "0.1.9", "0.1.10", "0.1.13"):
+             raise T3CompatibilityError("T3 server version needs compatibility review")
+         matched_projects = 0
+         seen_threads = set()

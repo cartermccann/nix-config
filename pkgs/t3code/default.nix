@@ -24,8 +24,12 @@ let
       hash = sources.pnpmHash;
     };
   });
+  base = t3code.override { t3code-unwrapped = unwrapped; };
+  resourceMonitor = base.resourceMonitor.overrideAttrs {
+    cargoHash = sources.resourceMonitorCargoHash;
+  };
 in
-(t3code.override { t3code-unwrapped = unwrapped; }).overrideAttrs (old: {
+(base.override { t3code-resource-monitor = resourceMonitor; }).overrideAttrs (old: {
   # Electron does not load libstdc++ before node-pty's native addon.
   buildCommand = old.buildCommand + ''
     wrapProgram "$out/bin/t3code-desktop" \
