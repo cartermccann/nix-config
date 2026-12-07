@@ -179,6 +179,8 @@ in
 
     # Dev workflow
     worktrunk # wt: shared worktree lifecycle for coding agents
+    figma-linux # unofficial Figma desktop app; runs local dev plugins (Silverado DS builder)
+    figma-agent # exposes local fonts (Minion Pro, Calibre) to Figma
     lazygit
     lazydocker # backs the "Docker" desktop entry in home/common.nix
     git-lfs
