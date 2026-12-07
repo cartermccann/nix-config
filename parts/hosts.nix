@@ -67,6 +67,8 @@ let
               openssh.authorizedKeys.keys = [
                 # usins (carter@, key generated as atlas) — Tailscale SSH access
                 "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKCM/HUY44HAmSX35c7AXzhE/dbIUwz8F7ZeaaNieHY4 carter@atlas"
+                # carters-mac-studio (comcreate@) — always-on dev server on the tailnet
+                "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICSk0Llk0D5dUbSdGsNjyxE1yhUai8xawJuyxecWHpdM comcreate@carters-mac-studio"
               ];
             };
 
