@@ -37,7 +37,10 @@
       ../../home/zen.nix
       ../../home/acira.nix
     ];
-    home.packages = [ pkgs-unstable.antigravity-ide ];
+    home.packages = [
+      pkgs-unstable.antigravity-ide
+      pkgs-unstable.antigravity-cli # `agy` terminal agent
+    ];
   };
 
   networking.hostName = "perkons";
