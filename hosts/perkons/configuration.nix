@@ -7,6 +7,21 @@
   ...
 }:
 
+let
+  # Use Google's Linux release for agy until the pinned nixpkgs catches up.
+  antigravityCli = pkgs-unstable.antigravity-cli.overrideAttrs (
+    final: previous: {
+      version = "1.5.30";
+      passthru = previous.passthru // {
+        wholeVersion = "${final.version}-6546581994995712";
+      };
+      src = pkgs-unstable.fetchurl {
+        url = "https://storage.googleapis.com/antigravity-public/antigravity-cli/${final.passthru.wholeVersion}/linux-x64/cli_linux_x64.tar.gz";
+        hash = "sha512-3lKllDd3gQBc+W4oc24V+eGYq+xsRzo2ato8lgcnmNN6YyfIr05il+m62l86FBnGhliNhdCaxZo4M1Ul2Z3IaA==";
+      };
+    }
+  );
+in
 {
   imports = [
     ./hardware-configuration.nix
@@ -39,7 +54,9 @@
     ];
     home.packages = [
       pkgs-unstable.antigravity-ide
-      pkgs-unstable.antigravity-cli # `agy` terminal agent
+      antigravityCli
+      pkgs.libsecret
+      pkgs.glib.bin
     ];
   };
 
