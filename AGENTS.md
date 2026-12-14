@@ -11,11 +11,11 @@ Flake-parts layout. This repo defines the entire system (perkons, plus the usins
 - `templates/` — `nix flake init -t ~/nix-config#<lang>` dev-shell templates
 - `scripts/`, `home/scripts/`, `config/`, `wallpaper/` — non-Nix assets referenced by modules
 
-## Workflow
+## Validation and activation
 
-1. Edit the relevant module (`home/` for user-level, `modules/` for system-level).
-2. Validate without sudo: `nh os build ~/nix-config` (or `nix flake check ~/nix-config`).
-3. Apply: user runs `nrs` (nh os switch). There is NO passwordless sudo for rebuilds. After a successful `nh os build`, ask the user to apply (e.g. `! sudo nixos-rebuild switch --flake ~/nix-config#perkons`).
+Validate the checkout you edited. From its root, `nix flake check .` checks the flake. For a system build, use `nh os build --hostname perkons .` or `nh os build --hostname usins .` for the affected output in `parts/hosts.nix`. An implicit hostname selects the build machine. Shared modules can affect both outputs.
+
+Validation needs no sudo. Leave activation to the user. The `nrs` alias in `home/shell.nix` switches from `~/nix-config`, which may differ from the worktree you tested. Identify the tested host and revision in the handoff.
 
 ## Conventions
 
@@ -23,7 +23,7 @@ Flake-parts layout. This repo defines the entire system (perkons, plus the usins
 - New home packages go in `home/tools.nix`; system build deps in `modules/dev.nix`.
 - Shell aliases/functions live in `home/shell.nix` — keep `~/.claude/rules/nix-environment.md` in sync when they change.
 - Never commit `result` symlinks.
-- Look up packages/options with the nixos-mcp tools, not memory — nixpkgs moves fast.
+- For package or option questions, check the pinned nixpkgs revision. Use nixos-mcp for discovery and validate against the flake.
 
 ## Gotchas
 
