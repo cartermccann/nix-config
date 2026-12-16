@@ -25,7 +25,6 @@ in
       "x-scheme-handler/granola" = [ "granola.desktop" ];
       "x-scheme-handler/beeper" = [ "beepertexts.desktop" ];
       "x-scheme-handler/t3code" = [ "com.t3tools.T3Code.desktop" ];
-      "x-scheme-handler/delta" = [ "dev.zed.Delta.desktop" ];
       "x-scheme-handler/codex" = [ "chatgpt.desktop" ];
       "x-scheme-handler/slack" = [ "slack.desktop" ];
       "x-scheme-handler/chrome" = [ "zen-beta.desktop" ];

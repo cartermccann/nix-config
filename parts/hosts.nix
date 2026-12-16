@@ -92,8 +92,6 @@ let
                   herdr
                   hyprland
                   qmd
-                  zed-delta
-                  delta-agent-history
                   nix-apple-dev
                   ;
               };

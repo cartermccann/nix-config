@@ -182,11 +182,6 @@ let
     esac
   '';
 
-  # Delta's stable version at a zed-delta flake rev (`$1`: a rev or HEAD).
-  # Upstream bumps releases.json once per release, so the locked rev's file is
-  # the installed version and HEAD's is the latest.
-  deltaVersion = ''${pkgs.curl}/bin/curl -fsSL --max-time 20 "https://raw.githubusercontent.com/zed-industries/delta-nix/$1/releases.json" | ${jq} -r '.stable.version // empty' '';
-
   # auseklis-updates check | status | menu. `check` (daily timer) compares the
   # hand-pinned apps against upstream and the flake's nixpkgs age, writing a
   # cache the bar reads; `status` never touches the network.
@@ -209,8 +204,6 @@ let
           "$(${pkgs.curl}/bin/curl -sI --max-time 20 https://api.granola.ai/v1/download-latest | grep -i '^location' | grep -oP '/\K[0-9]+\.[0-9]+\.[0-9]+(?=/)')"
         add "grok-cli" "$(grep -oP 'version = "\K[0-9.]+' $REPO/pkgs/grok-cli/default.nix | head -1)" \
           "$($CURL https://storage.googleapis.com/grok-build-public-artifacts/cli/stable | tr -d '[:space:]')"
-        deltav() { ${deltaVersion}; }
-        add "Zed Delta" "$(deltav "$(${jq} -r '.nodes["zed-delta"].locked.rev' $REPO/flake.lock)")" "$(deltav HEAD)"
         # Staleness is when the lock was last refreshed, not how old each
         # input's commit is: an input already at upstream HEAD can still carry
         # a months-old commit date. Two weeks without `nix flake update` counts.

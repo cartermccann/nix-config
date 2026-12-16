@@ -222,7 +222,7 @@ def update(repo, app, host, user, ledger_path=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", type=Path, default=Path.home() / "nix-config")
-    parser.add_argument("--app", choices=("all", *APPS, "delta"), default="all")
+    parser.add_argument("--app", choices=("all", *APPS), default="all")
     parser.add_argument("--host", default=socket.gethostname())
     parser.add_argument("--user", default=os.environ.get("USER", "cjm"))
     args = parser.parse_args()

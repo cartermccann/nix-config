@@ -3,11 +3,17 @@
   t3code,
   fetchFromGitHub,
   fetchPnpmDeps,
-  pnpm_11,
+  pnpm_12,
   stdenv,
 }:
 let
   sources = lib.importJSON ./sources.json;
+  # Upstream v0.1.16 has apps/server/package.json referencing "undici": "catalog:"
+  # while pnpm-lock.yaml pins 8.12.4 directly.
+  fixLockfile = ''
+    substituteInPlace apps/server/package.json \
+      --replace-quiet '"undici": "catalog:"' '"undici": "8.12.4"'
+  '';
   unwrapped = t3code.unwrapped.overrideAttrs (old: rec {
     inherit (sources) version;
     src = fetchFromGitHub {
@@ -16,10 +22,15 @@ let
       tag = "v${version}";
       hash = sources.srcHash;
     };
+    postPatch =
+      builtins.replaceStrings [ "--replace-fail" ] [ "--replace-quiet" ] (old.postPatch or "")
+      + "\n"
+      + fixLockfile;
     pnpmDeps = fetchPnpmDeps {
       inherit (old) pname pnpmWorkspaces;
       inherit version src;
-      pnpm = pnpm_11;
+      postPatch = fixLockfile;
+      pnpm = pnpm_12;
       fetcherVersion = 4;
       hash = sources.pnpmHash;
     };

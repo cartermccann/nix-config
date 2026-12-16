@@ -712,7 +712,7 @@ def signal_code(stop):
     return 128 + (stop.signum if isinstance(stop, Interrupted) else signal.SIGINT)
 
 
-APP_TARGETS = ("all", "codex", "t3", "cursor", "granola", "grok", "delta")
+APP_TARGETS = ("all", "codex", "t3", "cursor", "granola", "grok")
 
 
 def interactive(status_path, run=None, env=None, app=None):
@@ -773,7 +773,7 @@ def transact(transaction, flake, status, status_path, check_run, exec_run, env, 
         result = {"_original": current, "_lock": current, "inputs": []}
         status("updating", "Activation pending for the current flake")
         print(f"System flake: {flake}\nA previous update has not been successfully switched.\n")
-    elif app and app not in ("all", "delta", "t3"):
+    elif app and app != "all":
         current = (flake / "flake.lock").read_bytes()
         result = {"_original": current, "_lock": current, "inputs": []}
         print(f"Update selected app: {app} (other app pins and flake inputs are unchanged)")
@@ -782,8 +782,7 @@ def transact(transaction, flake, status, status_path, check_run, exec_run, env, 
         transaction.record("checking")
         print(f"System flake: {flake}\nChecking for newer inputs (flake.lock is not modified)…\n")
         try:
-            result = check(env=env, run=check_run, keep=True,
-                           inputs=("zed-delta", "delta-agent-history") if app in ("delta", "t3") else ())
+            result = check(env=env, run=check_run, keep=True)
         except (RuntimeError, OSError, ValueError, subprocess.SubprocessError) as error:
             print(f"Check failed: {error}")
             status("failed", f"Check failed: {error}")
@@ -832,7 +831,7 @@ def transact(transaction, flake, status, status_path, check_run, exec_run, env, 
         transaction.record("finished", outcome="not-written", activation_pending=resume)
         return 1
 
-    if app and app != "delta" and (not resume or not transaction.apps_complete):
+    if app and (not resume or not transaction.apps_complete):
         transaction.record("apps", activation_pending=True)
         status("updating", "Updating app pins")
         updater = flake / "scripts/apps-update.py"
@@ -856,16 +855,6 @@ def transact(transaction, flake, status, status_path, check_run, exec_run, env, 
             for target, path in pins.items():
                 if app in ("all", target):
                     baseline[path] = current_tree.get(path)
-
-    transaction.record("compatibility", activation_pending=True)
-    status("updating", "Checking Delta recorder compatibility")
-    compatibility = [sys.executable, str(flake / "scripts/delta-compatibility.py"),
-                     "--repo", str(flake), "--user", os.environ.get("USER", ""),
-                     "--host", socket.gethostname()]
-    if run_command(exec_run, compatibility):
-        status("failed", "Delta recorder compatibility failed; candidate remains unactivated")
-        transaction.record("finished", outcome="compatibility-failed")
-        return 1
 
     build, switch = builder(flake)
     transaction.record("building")

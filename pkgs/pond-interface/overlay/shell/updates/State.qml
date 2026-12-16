@@ -33,8 +33,7 @@ Singleton {
   function appTarget(line) {
     const name = line.split(/  +/)[0];
     return ({"Codex CLI": "codex", "T3 Code": "t3", "Cursor": "cursor",
-             "Granola": "granola", "grok-cli": "grok",
-             "Zed Delta": "delta"})[name] || "";
+             "Granola": "granola", "grok-cli": "grok"})[name] || "";
   }
 
   function start(target) {

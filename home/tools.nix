@@ -7,8 +7,6 @@
   google-workspace-cli,
   fenix,
   herdr,
-  zed-delta,
-  delta-agent-history,
   nix-apple-dev,
   ...
 }:
@@ -32,19 +30,6 @@ let
   agentTools = pkgs.callPackage ../pkgs/agent-tools { };
   iphoneTools = pkgs.callPackage ../pkgs/iphone-tools {
     inherit (nix-apple-dev.inputs) pyproject-nix uv2nix pyproject-build-systems;
-  };
-  deltaUpstream = zed-delta.packages.${pkgs.stdenv.hostPlatform.system}.delta;
-  deltaHistory = pkgs.callPackage ../pkgs/delta-agent-history {
-    upstream = delta-agent-history.packages.${pkgs.stdenv.hostPlatform.system}.default;
-  };
-  deltaApp = pkgs.symlinkJoin {
-    name = "zed-delta-${deltaUpstream.version}";
-    paths = [ deltaUpstream ];
-    # Git's diff viewer already owns `delta`. Desktop entries use upstream's
-    # absolute CLI path, so renaming the public command preserves URL handling.
-    postBuild = ''
-      mv "$out/bin/delta" "$out/bin/zed-delta"
-    '';
   };
   codexUpdater = pkgs.writeShellApplication {
     name = "codex-update";
@@ -213,8 +198,6 @@ in
     slackMcpServer # korotovsky slack-mcp-server (Go), used by the slack-mcp entry in ~/.mcp.json
     pkgs-unstable.cursor-cli # Cursor CLI (binary is `cursor-agent`) — unfree prebuilt, tracks lab releases
     t3code # T3 Code desktop GUI with its native terminal runtime dependency
-    deltaApp # Zed Delta desktop app; CLI is zed-delta to preserve Git's delta
-    deltaHistory
 
     # Meetings & notes
     granola # macOS build repacked onto nixpkgs Electron, see ../pkgs/granola
