@@ -166,7 +166,7 @@ in
 
   # Expose the AT-SPI accessibility bus for background desktop automation
   # (for example cua-driver). This is not enabled automatically outside GNOME.
-  services.gnome.at-spi2-core.enable = true;
+  services.gnome.at-spi2-core.enable = config.services.graphical-desktop.enable;
 
   # Runtime libs for prebuilt/dynamically-linked binaries run via nix-ld.
   # Covers cua-driver and uv-fetched / Playwright binaries.
@@ -235,7 +235,7 @@ in
   # Automatic garbage collection
   nix.gc = {
     automatic = true;
-    dates = "weekly";
+    dates = lib.mkDefault "weekly";
     options = "--delete-older-than 14d";
   };
 

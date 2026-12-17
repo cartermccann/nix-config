@@ -26,17 +26,11 @@ in
   imports = [
     ./hardware-configuration.nix
     ../../modules/common.nix
-    ../../modules/desktop-wayland.nix
-    ../../modules/desktop-hyprland.nix
     ../../modules/nvidia.nix
     ../../modules/ollama.nix
     ../../modules/opencode-companion.nix
     ../../modules/llama-heavy.nix
-    ../../modules/audio.nix
-    ../../modules/bluetooth.nix
-    ../../modules/printing.nix
     ../../modules/networking.nix
-    ../../modules/dictation.nix
     ../../modules/dev.nix
     ../../modules/media.nix
     ../../modules/apps.nix
@@ -71,16 +65,33 @@ in
     earlySetup = true;
   };
 
-  # perkons's greeter runs Ly's colour-mixing shader (cobalt, deep navy, black),
-  # as it did before the monogram; usins keeps the monogram. See
-  # local.ly.animation in modules/desktop-wayland.nix.
-  local.ly.animation = "colormix";
+  # Ly selects graphical.target when the desktop entry is booted in Limine.
+  systemd.defaultUnit = lib.mkDefault "multi-user.target";
 
-  # The monitors are external, so brightnessctl has nothing to drive: drop
-  # Ly's brightness keys rather than show dead hints. usins keeps them.
-  services.displayManager.ly.settings = {
-    brightness_down_key = "null";
-    brightness_up_key = "null";
+  # Keep Secret Service for development tools and dconf for Home Manager.
+  services.gnome.gnome-keyring.enable = true;
+  programs.dconf.enable = true;
+
+  # Collect unreferenced CI builds nightly, away from weekly store optimisation.
+  # Keep the shared 14-day rollback window.
+  nix.gc.dates = "03:15";
+
+  specialisation.desktop.configuration = {
+    imports = [
+      ../../modules/desktop-wayland.nix
+      ../../modules/desktop-hyprland.nix
+      ../../modules/audio.nix
+      ../../modules/bluetooth.nix
+      ../../modules/printing.nix
+      ../../modules/dictation.nix
+    ];
+
+    local.ly.animation = "colormix";
+    # External monitors have no backlight controls for Ly to drive.
+    services.displayManager.ly.settings = {
+      brightness_down_key = "null";
+      brightness_up_key = "null";
+    };
   };
 
   # Ollama — high tier: RTX 5070 (12GB VRAM) + 64GB RAM (see modules/ollama.nix)

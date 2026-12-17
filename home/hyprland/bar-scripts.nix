@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  osConfig,
   pkgs,
   hyprland,
   ...
@@ -257,7 +258,7 @@ in
       ExecStart = "${auseklisUpdates}/bin/auseklis-updates check";
     };
   };
-  systemd.user.timers.auseklis-updates = {
+  systemd.user.timers.auseklis-updates = lib.mkIf osConfig.services.graphical-desktop.enable {
     Unit.Description = "Daily update check for the waybar badge";
     Timer = {
       OnCalendar = "daily";
